@@ -264,3 +264,40 @@ test("absolute times carry the weekday", () => {
   assert.equal(E.fmtAbs(at("2027-01-04", "08:51")), "Mon 2027-01-04 08:51");
   assert.equal(E.weekday(E.parseDate("2027-01-03")), 0);
 });
+
+/* ---------- review, 29 Dec 2026 ---------- */
+
+test("the seeded row's source date is the article's publication date, not a placeholder", () => {
+  /* portcalls.com page meta article:published_time = 2014-09-16 */
+  assert.equal(E.seedState().rules[0].sourceDate, "2014-09-16");
+});
+
+test("a run through route cities says the drive back through them was not checked", () => {
+  /* Makati via Quezon City, arrive 15:00, unload 60 + 15 out: out of Makati 16:00-16:15, clear in the table,
+     but the return through Quezon City (likely after 17:00) is never tested, so the result must say so. */
+  const s = stateWith([rule({ windows: "06:00-10:00, 17:00-22:00" }), rule({ area: "Quezon City", windows: "06:00-10:00, 17:00-22:00" })]);
+  const p = E.plan(s, trip({ route: ["Quezon City"], time: "15:00", unloadText: "60", outText: "15" }));
+  assert.equal(p.verdict, "clear");
+  assert.ok(p.notes.some((n) => /drive back through Quezon City after leaving Makati was NOT checked/.test(n)));
+  const noRoute = E.plan(s, trip({ time: "15:00", unloadText: "60", outText: "15" }));
+  assert.ok(!noRoute.notes.some((n) => /drive back through/.test(n)));
+});
+
+test("a row typed 'QC' applies to a Quezon City run, and the MMDA row applies to 'QC'", () => {
+  /* QC row 05:00-21:00 every day; arrive Quezon City Mon 11:00 with 20 min in the city: blocked by the QC row. */
+  const s = stateWith([rule({ area: "QC", windows: "05:00-21:00", days: [0, 1, 2, 3, 4, 5, 6] })]);
+  const p = E.plan(s, trip({ area: "Quezon City", time: "11:00" }));
+  assert.equal(p.verdict, "blocked");
+  assert.equal(E.isMetroManila("Q.C."), true);
+  assert.equal(E.knownAreas(s).filter((a) => E.normKey(a) === "quezon").length, 1);
+  assert.equal(E.canonicalArea(s, "qc"), "Quezon City");
+});
+
+test("a saved row or permit whose area or plate is not text is refused, not loaded", () => {
+  const a = E.seedState(); a.rules[0].area = 5;
+  assert.equal(E.parseState(a).ok, false);
+  const b = stateWith([rule()], [permit({ plate: 123 })]);
+  assert.equal(E.parseState(b).ok, false);
+  const c = stateWith([rule()], [permit({ area: 7 })]);
+  assert.equal(E.parseState(c).ok, false);
+});

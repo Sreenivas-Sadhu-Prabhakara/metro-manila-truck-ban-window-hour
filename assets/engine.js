@@ -25,9 +25,11 @@
   var SEARCH_DAYS = 7;
   var EXPIRY_WARN_DAYS = 14;
 
-  /* Case, spaces, punctuation and accents removed; "City of X" and "X City" both become "x". */
+  /* Case, spaces, punctuation and accents removed; "City of X" and "X City" both become "x".
+     "QC" is the one abbreviation read as a city (Quezon City): a QC row must not miss a Quezon City run. */
   function normKey(s) {
     var k = String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (k === "qc") return "quezon";
     var t = k.replace(/^cityof/, "").replace(/city$/, "");
     return t || k;
   }
@@ -114,7 +116,7 @@
   function validateRule(r) {
     var e = [];
     if (!r || typeof r !== "object") return ["not a row"];
-    if (!String(r.area || "").trim()) e.push("area is empty");
+    if (typeof r.area !== "string" || !r.area.trim()) e.push("area is empty or not text");
     if (!Number.isInteger(r.overKg) || r.overKg < 0) e.push("\u201cover kg\u201d must be a whole number, 0 or more");
     if (r.upToKg !== null && (!Number.isInteger(r.upToKg) || r.upToKg <= r.overKg)) e.push("\u201cup to kg\u201d must be blank or more than \u201cover kg\u201d");
     if (!Array.isArray(r.days) || !r.days.length || r.days.some(function (d) { return !Number.isInteger(d) || d < 0 || d > 6; })) e.push("pick at least one day");
@@ -128,8 +130,8 @@
   function validatePermit(p) {
     var e = [];
     if (!p || typeof p !== "object") return ["not a permit"];
-    if (!plateKey(p.plate)) e.push("plate is empty");
-    if (!String(p.area || "").trim()) e.push("area is empty");
+    if (typeof p.plate !== "string" || !plateKey(p.plate)) e.push("plate is empty or not text");
+    if (typeof p.area !== "string" || !p.area.trim()) e.push("area is empty or not text");
     var f = parseDate(p.validFrom), t = parseDate(p.validTo);
     if (f === null) e.push("valid-from is not a date");
     if (t === null) e.push("valid-to is not a date");
@@ -159,7 +161,7 @@
       id: "seed-mmda-1", area: MMDA_AREA, overKg: 4500, upToKg: null, days: [1, 2, 3, 4, 5, 6], exceptHolidays: true,
       windows: "06:00-10:00, 17:00-22:00", exemptCargo: "",
       source: "PortCalls Asia, \u201cTruckers\u2019 routes to port area identified\u201d (2014), https://portcalls.com/truckers-routes-to-port-area-identified/ \u2014 older MMDA uniform truck ban; current force not confirmed",
-      sourceDate: "2014-09-01", verifiedOn: "",
+      sourceDate: "2014-09-16", verifiedOn: "", /* the article's published date (its article:published_time) */
       note: "Region-wide hours from an old article. Metro Manila councils were still studying uniform hours in December 2026; each city's own ordinance applies."
     });
     return s;
@@ -362,6 +364,7 @@
 
     var notes = [];
     if (t.unload === null) notes.push("The trip out of the city after unloading was NOT checked: enter unloading time and minutes to leave.");
+    if (t.route.length && t.unload !== null) notes.push("The drive back through " + t.route.join(", ") + " after leaving " + t.area + " was NOT checked: only the way in passes the route cities. Plan the return run on its own.");
     if (!t.route.length) notes.push("Only the delivery city was checked. Roads in other cities on the way can be under their own ban: list them under \u201croute cities\u201d.");
     if (!state.holidays.length) notes.push("Your holiday list is empty, so every date is treated as an ordinary day.");
     else if (!holidaysHit.length) notes.push("No date of this run is in your holiday list, so it is treated as an ordinary day.");

@@ -21,7 +21,7 @@ Trucking operators and dispatchers delivering into Metro Manila and other LGUs t
 
 | Rule | What the tool does with it | Source and date |
 | --- | --- | --- |
-| Region-wide MMDA truck ban: 06:00–10:00 and 17:00–22:00, except Sundays and holidays | Seeded as the only row, **marked unverified**. Its current force was not confirmed | PortCalls Asia, "Truckers' routes to port area identified" (2014), https://portcalls.com/truckers-routes-to-port-area-identified/ (the only source found; checked 22 Dec 2026) |
+| Region-wide MMDA truck ban: 06:00–10:00 and 17:00–22:00, except Sundays and holidays | Seeded as the only row, **marked unverified**. Its current force was not confirmed | PortCalls Asia, "Truckers' routes to port area identified", published 16 Sep 2014 (the row's source date), https://portcalls.com/truckers-routes-to-port-area-identified/ (the only source found; checked 22 Dec 2026, publication date read from the page on 29 Dec 2026) |
 | Trucks covered: over 4,500 kg gross capacity weight | The seeded row's weight band is "over 4,500 kg", so 4,500 kg exactly is not covered | Same 2014 article; the same figure appears in the December 2026 proposal: The Manila Times, 11 Dec 2026, https://www.manilatimes.net/2026/12/11/news/national/metro-councils-approve-new-mabuhay-lanes/2487360 |
 | Uniform Metro Manila hours | Still under study in December 2026, so each city's own hours apply: the table is per city | The Manila Times, 11 Dec 2026 (above); GMA News, https://www.gmanetwork.com/news/topstories/metro/968795/mmda-eyes-uniform-truck-ban-hours-opening-of-private-roads-to-ease-traffic/story/ |
 | Exemption for trucks carrying fuel or listed basic goods (Metro Manila Council, March 2026) | **Not seeded.** The planner asks for cargo, and a row skips a cargo only if you list that cargo as exempt in it. Whether the exemption still runs was not confirmed | GMA News, https://www.gmanetwork.com/news/topstories/nation/981484/list-who-are-qualified-for-coding-truck-ban-exemption-amid-fuel-disruption/story |
@@ -29,17 +29,17 @@ Trucking operators and dispatchers delivering into Metro Manila and other LGUs t
 | Which cities make up Metro Manila (16 cities and Pateros) | Decides where the MMDA-wide row applies | Republic Act No. 7924 (the MMDA Act, 1995), section 2. Named from knowledge, not opened in this build |
 | City-by-city hours (Manila, Makati, Quezon City and others), EDSA light-truck hours, exemption-permit terms | **Not found in any current official source. Not seeded.** You enter them yourself, with their source | — |
 
-No web searches were made for this build. Everything above comes from the 22 December 2026 law check that came with the catalog entry.
+No web searches were made for this build. Everything above comes from the 22 December 2026 law check that came with the catalog entry, except the article's publication date, which the review read from the article page.
 
 ## How it decides
 
 - Times are minutes on Manila's clock (no daylight saving). The tool never reads the device's timezone, except when you press *Use now* and when it works out a permit's status for today.
-- The truck is counted as on a city's roads for three stretches: through the route cities from dispatch until it enters the delivery city, then the last *N* minutes into the delivery city, then (if you enter unloading and exit time) the drive out. A slot is clear only when no stretch touches a ban window.
+- The truck is counted as on a city's roads for three stretches: through the route cities from dispatch until it enters the delivery city, then the last *N* minutes into the delivery city, then (if you enter unloading and exit time) the drive out of the delivery city. A slot is clear only when no stretch touches a ban window. The drive back through the route cities is **not** checked, and the result says so: plan the return as its own run.
 - **Ban edges are inclusive.** On the road at exactly 10:00 counts as inside a 06:00–10:00 ban. A window that runs past midnight (22:00–05:00) belongs to the day it starts on.
 - A city with no row at all gives **not in this tool's data**, which is never a clear slot. A route city with no row does the same for the whole run.
 - Every result built on an unverified row carries an **UNVERIFIED** stamp. Even a fully confirmed result says to confirm with the city.
 - Weights are whole kilograms. A comma is accepted only as a thousands separator (`4,500`, `12,500` or `1,25,000`). `1,5`, `80,50` or `4.500` is refused, not guessed.
-- City names are matched with case, spaces, punctuation and accents removed. "City of Manila" and "Manila" are one place, and so are "Quezon City" and "quezon". Look-alike spellings ("Makati Cty" and "Makati") are pointed out on the schedule and beside the delivery city. Abbreviations such as "QC" are **not** expanded.
+- City names are matched with case, spaces, punctuation and accents removed. "City of Manila" and "Manila" are one place, and so are "Quezon City" and "quezon". Look-alike spellings ("Makati Cty" and "Makati") are pointed out on the schedule and beside the delivery city. "QC" is read as Quezon City. No other abbreviation is expanded.
 
 ## Install and run
 

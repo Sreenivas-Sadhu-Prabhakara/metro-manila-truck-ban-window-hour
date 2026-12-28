@@ -246,7 +246,7 @@
 
       <section class="prose about">
         <h2>How the planner decides</h2>
-        <p>The truck is counted as on a city's roads for three stretches: on the way through the route cities, the last minutes into the delivery city, and the drive out after unloading. A slot is clear only when none of those stretches touches a ban window in your table. Ban edges count as inside the ban, so a truck on the road at exactly 10:00 is caught by a 06:00–10:00 ban. A window that runs past midnight belongs to the day it starts on. The next clear slot is searched minute by minute for seven days.</p>
+        <p>The truck is counted as on a city's roads for three stretches: on the way through the route cities, the last minutes into the delivery city, and the drive out of the delivery city after unloading. A slot is clear only when none of those stretches touches a ban window in your table. The drive back through the route cities is not checked: plan the return as its own run. Ban edges count as inside the ban, so a truck on the road at exactly 10:00 is caught by a 06:00–10:00 ban. A window that runs past midnight belongs to the day it starts on. The next clear slot is searched minute by minute for seven days.</p>
         <p>A city with no row at all is reported as <b>not in this tool's data</b>. That is not a clear slot. The planner reads only your table: it does not know about road closures, the EDSA restrictions, terminal appointment booking at the Manila ports, or a change the city made last week.</p>
         <details class="assumptions">
           <summary>Worked example (made up)</summary>
