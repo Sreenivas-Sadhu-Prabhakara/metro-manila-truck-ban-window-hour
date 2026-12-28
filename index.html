@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Metro Manila truck ban and window-hour dispatch planner · Open MSME</title>
+  <meta name="description" content="Keep your own city-by-city truck-ban hours, then enter the delivery city, truck weight and desired arrival to see the allowed arrival and dispatch windows, the next clear slot, and whether each truck's exemption permit still covers the run.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Metro Manila truck ban and window-hour dispatch planner · Open MSME">
+  <meta property="og:description" content="Allowed arrival and dispatch windows and the next clear slot from your own city-by-city truck-ban table, with exemption-permit validity per truck.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">truck ban planner</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Logistics · Philippines</div>
+        <h1>Metro Manila truck ban and window-hour dispatch planner</h1>
+        <p class="lede">Keep the truck-ban hours for each city you deliver to, then enter the delivery city, the truck's weight and when you want it there. You get the arrival and dispatch windows that miss every ban in your table, the next clear slot, and whether the truck's exemption permit really covers the run.</p>
+        <div class="who">
+          <span class="pill">Trucking operators</span>
+          <span class="pill">Dispatchers</span>
+          <span class="pill reg">MMDA / LGU truck-ban ordinances · exemption permits</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="note" id="trust-note"><strong>The hours are yours to keep.</strong> No current official source for the city-by-city hours was found. The one row this tool starts with (06:00–10:00 and 17:00–22:00, Monday to Saturday, trucks over 4,500 kg) comes from a 2014 article and is marked unverified. Confirm the hours with the city or the MMDA before you rely on a clear slot.</div>
+      <div class="note bad" id="store-note" role="alert" hidden></div>
+
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-plan" data-tab="plan" aria-controls="panel-plan" aria-selected="true">Plan a run</button>
+        <button type="button" role="tab" id="tab-rules" data-tab="rules" aria-controls="panel-rules" aria-selected="false" tabindex="-1">Ban schedule</button>
+        <button type="button" role="tab" id="tab-permits" data-tab="permits" aria-controls="panel-permits" aria-selected="false" tabindex="-1">Exemption permits</button>
+      </div>
+
+      <!-- ============ PLAN ============ -->
+      <section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+        <div class="cols calc">
+          <section class="card">
+            <h2>The run</h2>
+            <div class="field">
+              <label for="t-area">Delivery city</label>
+              <select id="t-area"></select>
+              <div class="hint warnline" id="t-area-look"></div>
+            </div>
+            <div class="field">
+              <label for="t-route">Cities passed through on the way <span class="hint">optional, comma-separated</span></label>
+              <input type="text" id="t-route" placeholder="e.g. Quezon City, Mandaluyong" autocomplete="off">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="t-kg">Gross vehicle weight <span class="hint">from the registration</span></label>
+                <div class="inp has-suf"><input type="text" id="t-kg" inputmode="numeric" placeholder="e.g. 10,000" autocomplete="off"><span class="suf">kg</span></div>
+              </div>
+              <div class="field">
+                <label for="t-plate">Plate <span class="hint">to check its permit</span></label>
+                <input type="text" id="t-plate" placeholder="e.g. ABC 1234" autocomplete="off">
+              </div>
+            </div>
+            <div class="field">
+              <label for="t-cargo">Cargo <span class="hint">exempt only where a row says so</span></label>
+              <select id="t-cargo"></select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="t-date">Desired arrival date</label>
+                <input type="date" id="t-date">
+              </div>
+              <div class="field">
+                <label for="t-time">Desired arrival time <span class="hint">24-hour</span></label>
+                <input type="time" id="t-time">
+              </div>
+            </div>
+            <div class="btnrow tight"><button type="button" class="btn ghost" id="t-now">Use now</button></div>
+            <div class="row2">
+              <div class="field">
+                <label for="t-drive">Drive time, depot to site</label>
+                <div class="inp has-suf"><input type="text" id="t-drive" inputmode="numeric" placeholder="e.g. 90" autocomplete="off"><span class="suf">min</span></div>
+              </div>
+              <div class="field">
+                <label for="t-incity">Of that, on the delivery city's roads</label>
+                <div class="inp has-suf"><input type="text" id="t-incity" inputmode="numeric" placeholder="e.g. 20" autocomplete="off"><span class="suf">min</span></div>
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="t-unload">Unloading time <span class="hint">blank = return not checked</span></label>
+                <div class="inp has-suf"><input type="text" id="t-unload" inputmode="numeric" placeholder="e.g. 60" autocomplete="off"><span class="suf">min</span></div>
+              </div>
+              <div class="field">
+                <label for="t-out">Then to leave the city</label>
+                <div class="inp has-suf"><input type="text" id="t-out" inputmode="numeric" placeholder="e.g. 15" autocomplete="off"><span class="suf">min</span></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card sticky" id="result-card" aria-live="polite">
+            <h2>Result</h2>
+            <div id="result"></div>
+            <div class="btnrow"><button type="button" class="btn primary" id="print-plan">Print this plan</button></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ RULES ============ -->
+      <section class="panel" id="panel-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <div class="cols">
+          <section class="card">
+            <h2>Your ban schedule</h2>
+            <p class="assumptions">One row per city and weight band. A row for <b>All Metro Manila (MMDA)</b> applies to all 17 Metro Manila cities, on top of each city's own rows. Every row needs a source and a date. A row stays <b>unverified</b> until you enter the date you confirmed it with the city.</p>
+            <div id="rule-look"></div>
+            <div id="rule-list" class="cards"></div>
+          </section>
+
+          <section class="card" id="rule-form-card">
+            <h2 id="rule-form-title">Add a ban row</h2>
+            <div class="row2">
+              <div class="field">
+                <label for="r-area">City or area</label>
+                <input type="text" id="r-area" list="area-list" placeholder="e.g. Makati" autocomplete="off">
+                <datalist id="area-list"></datalist>
+              </div>
+              <div class="field">
+                <label for="r-windows">Ban windows <span class="hint">24-hour, comma-separated</span></label>
+                <input type="text" id="r-windows" placeholder="e.g. 06:00-10:00, 17:00-22:00" autocomplete="off">
+              </div>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="r-over">Applies to trucks over</label>
+                <div class="inp has-suf"><input type="text" id="r-over" inputmode="numeric" placeholder="e.g. 4,500" autocomplete="off"><span class="suf">kg</span></div>
+              </div>
+              <div class="field">
+                <label for="r-upto">Up to <span class="hint">blank = no upper limit</span></label>
+                <div class="inp has-suf"><input type="text" id="r-upto" inputmode="numeric" placeholder="none" autocomplete="off"><span class="suf">kg</span></div>
+              </div>
+            </div>
+            <fieldset class="field days">
+              <legend>Days the ban runs</legend>
+              <div class="checks" id="r-days"></div>
+              <label class="check"><input type="checkbox" id="r-hol" checked> Not on holidays in your holiday list</label>
+            </fieldset>
+            <div class="field">
+              <label for="r-cargo">Exempt cargo in this row <span class="hint">optional, comma-separated</span></label>
+              <input type="text" id="r-cargo" placeholder="e.g. fuel, basic goods" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="r-source">Source <span class="hint">ordinance, circular, advisory or link</span></label>
+              <input type="text" id="r-source" placeholder="e.g. City ordinance no. and title, or advisory URL" autocomplete="off">
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label for="r-sdate">Source date</label>
+                <input type="date" id="r-sdate">
+              </div>
+              <div class="field">
+                <label for="r-ver">Confirmed with the city on <span class="hint">blank = unverified</span></label>
+                <input type="date" id="r-ver">
+              </div>
+            </div>
+            <div class="field">
+              <label for="r-note">Note <span class="hint">optional</span></label>
+              <input type="text" id="r-note" autocomplete="off">
+            </div>
+            <div class="errbox" id="r-err" role="alert"></div>
+            <div class="btnrow">
+              <button type="button" class="btn primary" id="r-save">Add row</button>
+              <button type="button" class="btn ghost" id="r-cancel" hidden>Cancel edit</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Holidays</h2>
+            <p class="assumptions">Rows set to "not on holidays" skip these dates. The list starts empty: add each proclaimed holiday yourself. A date not in this list is treated as an ordinary day.</p>
+            <div class="row2">
+              <div class="field"><label for="h-date">Date</label><input type="date" id="h-date"></div>
+              <div class="field"><label for="h-name">Name</label><input type="text" id="h-name" placeholder="e.g. Rizal Day" autocomplete="off"></div>
+            </div>
+            <div class="errbox" id="h-err" role="alert"></div>
+            <div class="btnrow"><button type="button" class="btn primary" id="h-add">Add holiday</button></div>
+            <ul class="plain" id="h-list"></ul>
+          </section>
+
+          <section class="card">
+            <h2>Backup</h2>
+            <p class="assumptions">Everything is kept in this browser on this device only. Other devices do not see it. Save a backup file now and then, and load it on another computer if you need to.</p>
+            <div class="btnrow">
+              <button type="button" class="btn ghost" id="b-export">Save backup file</button>
+              <label class="btn ghost filebtn">Load backup file <input type="file" id="b-import" accept=".json,application/json" class="visually-hidden"></label>
+            </div>
+            <div class="errbox" id="b-err" role="alert"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ PERMITS ============ -->
+      <section class="panel" id="panel-permits" role="tabpanel" aria-labelledby="tab-permits" hidden>
+        <div class="cols">
+          <section class="card">
+            <h2>Exemption permits</h2>
+            <p class="assumptions">A permit lifts a row in the planner only for the same plate, in the same area as the row, for the whole time the truck is on that area's roads. The valid-to date counts to 23:59. Status is worked out against today's date on this device. Check each permit's own conditions too (routes, hours, cargo): this tool does not read them.</p>
+            <div id="p-list" class="cards"></div>
+          </section>
+          <section class="card">
+            <h2 id="p-form-title">Add a permit</h2>
+            <div class="row2">
+              <div class="field"><label for="p-plate">Plate</label><input type="text" id="p-plate" placeholder="e.g. ABC 1234" autocomplete="off"></div>
+              <div class="field"><label for="p-no">Permit number</label><input type="text" id="p-no" autocomplete="off"></div>
+            </div>
+            <div class="field">
+              <label for="p-area">Area it covers <span class="hint">must match the area of the ban row</span></label>
+              <input type="text" id="p-area" list="area-list" placeholder="e.g. Makati" autocomplete="off">
+            </div>
+            <div class="row2">
+              <div class="field"><label for="p-from">Valid from</label><input type="date" id="p-from"></div>
+              <div class="field"><label for="p-to">Valid to</label><input type="date" id="p-to"></div>
+            </div>
+            <div class="field"><label for="p-note">Note <span class="hint">conditions, routes, issuer</span></label><input type="text" id="p-note" autocomplete="off"></div>
+            <div class="errbox" id="p-err" role="alert"></div>
+            <div class="btnrow">
+              <button type="button" class="btn primary" id="p-save">Add permit</button>
+              <button type="button" class="btn ghost" id="p-cancel" hidden>Cancel edit</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="prose about">
+        <h2>How the planner decides</h2>
+        <p>The truck is counted as on a city's roads for three stretches: on the way through the route cities, the last minutes into the delivery city, and the drive out after unloading. A slot is clear only when none of those stretches touches a ban window in your table. Ban edges count as inside the ban, so a truck on the road at exactly 10:00 is caught by a 06:00–10:00 ban. A window that runs past midnight belongs to the day it starts on. The next clear slot is searched minute by minute for seven days.</p>
+        <p>A city with no row at all is reported as <b>not in this tool's data</b>. That is not a clear slot. The planner reads only your table: it does not know about road closures, the EDSA restrictions, terminal appointment booking at the Manila ports, or a change the city made last week.</p>
+        <details class="assumptions">
+          <summary>Worked example (made up)</summary>
+          <p>All numbers here are made up. A 10,000 kg truck, Monday 4 January 2027, desired arrival 08:00 in Makati. Your table has only the region-wide row (06:00–10:00 and 17:00–22:00, Monday to Saturday, over 4,500 kg). Drive 90 minutes, the last 20 in Makati, 60 minutes unloading, 15 minutes to leave.</p>
+          <ul>
+            <li>Arriving 08:00 puts the truck on Makati roads 07:40–08:00, inside 06:00–10:00: <b>blocked</b>.</li>
+            <li>The arriving stretch must start after 10:00, so arrival at 10:21 or later (10:01 + 20 min).</li>
+            <li>The drive out must end before 17:00: arrival + 60 + 15 ≤ 16:59, so arrival by 15:44.</li>
+            <li>Next clear slot: arrive <b>10:21</b>, dispatch from the depot at <b>08:51</b> (10:21 − 90 min).</li>
+            <li>Other windows that day: arrive 00:00–04:44 (Sunday had no ban) and 22:21–23:59.</li>
+          </ul>
+        </details>
+        <h2>Related Open MSME tools</h2>
+        <ul>
+          <li>Registration, insurance and other fleet papers: <a href="https://sreenivas-sadhu-prabhakara.github.io/fleet-doc-expiry-vault/">Fleet Document Expiry Vault</a> (MSME-018).</li>
+          <li>Whether the load is legal at all: <a href="https://sreenivas-sadhu-prabhakara.github.io/axle-load-overload-penalty-calculator/">Axle-Load &amp; Overload Penalty Calculator</a> (MSME-642).</li>
+        </ul>
+        <div class="note">A planning aid, not legal advice and not a permit. It does not make any run compliant. Confirm the hours with the city or the MMDA before dispatch.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/engine.js"></script>
+  <script src="assets/calc.js"></script>
+</body>
+</html>
